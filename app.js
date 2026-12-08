@@ -13,7 +13,7 @@
     { id: 'mccb', label: 'MCCB', groups: ['mccb'], poles: true },
     { id: 'elb', label: 'ELB', groups: ['elb'], poles: true },
     { id: 'tb', label: '단자대', groups: ['tb', 'io_tb'] },
-    { id: 'misc', label: '콘센트', groups: ['outlet', 'lamp'] },
+    { id: 'misc', label: '콘센트', groups: ['outlet'] },
     { id: 'etc', label: '기타', groups: ['timer', 'etc'] }
   ];
   var NOTICE = '표준 단가 기준 예상 금액입니다. 최종 금액은 확인 후 확정됩니다. (부가세 별도)';
@@ -41,6 +41,10 @@
           var fixed = false;
           (r.panels || []).forEach(function (pr, i) {
             if (pr.tbFix && q.panels[i]) { S.replaceItem(q, i, pr.tbFix.from, pr.tbFix.to); fixed = true; }
+          });
+          // 표시램프: 함·메인·전압에 맞춰 1개 자동으로 넣고 다시 계산
+          if (!fixed) (r.panels || []).forEach(function (pr, i) {
+            if (q.panels[i] && pr.box && S.applyLamp(q, i, pr.box)) fixed = true;
           });
           if (fixed) { persist(); scheduleCalc(); render(); return; }
           result = r; calcState = 'idle';
@@ -114,7 +118,11 @@
     var mainKey = items[0] && parseAF(items[0]) > 0 ? itemLabel(items[0]) : null;
     var html = nav('#/quote', '견적 구성', '<button class="danger-btn" data-act="del-panel" data-i="' + i + '">삭제</button>') +
       '<div class="page-head"><input class="input title-2" style="font-weight:700" aria-label="판넬 이름" data-act="panel-name" data-i="' + i + '" value="' + esc(p.name) + '"></div>' +
-      '<div class="list"><div class="row"><span class="grow label">면 수량</span>' + stepper('panel-qty', i, p.qty, 1) + '</div></div>';
+      '<div class="list"><div class="row"><span class="grow label">면 수량</span>' + stepper('panel-qty', i, p.qty, 1) + '</div>' +
+      (S.mainPoles(p.items) === 3 ? '<div class="row"><span class="grow label">전압 <span class="sub">메인 3P</span></span>' +
+        '<span class="segmented" role="group" aria-label="전압" style="margin:0;flex:none;width:160px">' + ['380', '440'].map(function (v) {
+          return '<button data-act="volt" data-i="' + i + '" data-v="' + v + '" aria-pressed="' + ((p.volt || '380') === v) + '">' + v + 'V</button>'; }).join('') +
+        '</span></div>' : '') + '</div>';
     if (options && options.presets) {
       html += '<p class="group-title">자주 쓰는 구성으로 시작</p><div class="chips">' + options.presets.map(function (pr) {
         return '<button class="chip" data-act="preset" data-i="' + i + '" data-id="' + esc(pr.id) + '" aria-pressed="' + (p.presetId === pr.id) + '">' + esc(pr.label) + '</button>';
@@ -125,7 +133,8 @@
     items.forEach(function (it) {
       var k = p.items.indexOf(it);
       html += '<div class="row"><span class="grow"><span class="label">' + esc(it.name) + '</span>' + (itemLabel(it) === mainKey ? '<span class="main-tag">메인</span>' : '') +
-        '<span class="sub" style="display:block">' + esc(it.spec) + '</span></span>' + stepper('item-qty', i, it.qty, 0, 'data-k="' + k + '"') + '</div>';
+        '<span class="sub" style="display:block">' + esc(it.spec) + '</span></span>' +
+        (S.isLamp(it) ? '<span class="badge">자동 1개</span>' : stepper('item-qty', i, it.qty, 0, 'data-k="' + k + '"')) + '</div>';
     });
     html += '</div><button class="add-btn" style="margin-top:12px" data-act="open-add" data-i="' + i + '">+ 품목 추가</button>';
     if (r && r.suggest && r.suggest.length) {
@@ -296,6 +305,7 @@
       S.setItemQty(q, sheet.panel, key, (have ? have.qty : 0) + 1); changed();
     }
     else if (a === 'pick-box') { S.setBoxChoice(q, sheet.panel, t.dataset.v); sheet = null; changed(); }
+    else if (a === 'volt') { S.setVolt(q, i, t.dataset.v); changed(); }
     else if (a === 'box-choice') { S.setBoxChoice(q, i, t.dataset.v); changed(); }
     else if (a === 'add-suggest') { var r = panelResult(i); if (r) { S.addSuggested(q, i, r.suggest); changed(); } }
     else if (a === 'recalc') { scheduleCalc(); render(); }

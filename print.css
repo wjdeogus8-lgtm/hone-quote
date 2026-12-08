@@ -1,0 +1,7 @@
+@page { size: A4; margin: 14mm; }
+body { background: #fff; color: #1D1D1F; font-size: 12pt; }
+main { max-width: none; padding: 0; }
+.no-print, .bottom-bar, .nav, #sheet-root { display: none !important; }
+.doc { padding: 0; border-radius: 0; }
+.doc-table { font-size: 10.5pt; }
+.logo { box-shadow: none !important; }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="148" viewBox="0 0 750 148">
+<defs><radialGradient id="g"><stop offset="0" stop-color="#FFB000" stop-opacity=".38"></stop><stop offset="1" stop-color="#FFB000" stop-opacity="0"></stop></radialGradient>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB000" stop-opacity=".55"></stop><stop offset="1" stop-color="#FFB000" stop-opacity="0"></stop></linearGradient>
+<linearGradient id="c"><stop offset="0" stop-color="#FFB000"></stop><stop offset=".5" stop-color="#FFF6DD"></stop><stop offset="1" stop-color="#FFB000"></stop></linearGradient></defs>
+<rect width="100%" height="100%" fill="#FFFFFF"></rect>
+<g transform="translate(40 20)">
+<rect x="0" y="15.760000000000005" width="22.682399999999998" height="87.24" fill="#1D1D1F"></rect><rect x="64.5576" y="15.760000000000005" width="22.682399999999998" height="87.24" fill="#1D1D1F"></rect>
+<rect x="22.682399999999998" y="48.038799999999995" width="41.87519999999999" height="17.448" fill="#FFB000"></rect>
+<circle cx="105.84" cy="92.8" r="10.200000000000001" fill="#FFB000"></circle>
+<text x="122.04" y="103" font-family="Pretendard, Inter, -apple-system, Arial, sans-serif" font-weight="900" font-size="120" letter-spacing="-2.4" fill="#1D1D1F">one</text>
+<rect x="381.24" y="14.015200000000007" width="2" height="91.602" fill="#86868B" opacity=".5"></rect>
+<text x="410.04" y="35.67400000000001" font-family="Pretendard, 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', sans-serif" font-weight="900" font-size="30" fill="#1D1D1F">에이치원 전기조명</text>
+<text x="410.04" y="90" font-family="Pretendard, 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', sans-serif" font-weight="500" font-size="26" fill="#86868B">배전반 · 조명 · 전기자재</text>
+</g></svg>

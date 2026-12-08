@@ -45,6 +45,10 @@
     p.presetLabel = preset.label;
   }
 
+  function replaceItem(q, idx, from, to) {
+    q.panels[idx].items.forEach(function (i) { if (same(i, from)) { i.name = to.name; i.spec = to.spec; } });
+  }
+
   function addSuggested(q, idx, items) {
     var p = q.panels[idx];
     items.forEach(function (s) {
@@ -76,6 +80,6 @@
 
   var api = { newQuote: newQuote, addPanel: addPanel, removePanel: removePanel, setPanelQty: setPanelQty,
     setPanelName: setPanelName, setBoxChoice: setBoxChoice, setItemQty: setItemQty, applyPreset: applyPreset,
-    addSuggested: addSuggested, toRequest: toRequest, save: save, load: load, MAX_PANELS: MAX_PANELS };
+    addSuggested: addSuggested, replaceItem: replaceItem, toRequest: toRequest, save: save, load: load, MAX_PANELS: MAX_PANELS };
   if (typeof module !== 'undefined') module.exports = api; else root.HoneState = api;
 })(typeof window !== 'undefined' ? window : globalThis);

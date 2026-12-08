@@ -36,7 +36,15 @@
       var seq = ++calcSeq;
       API.quote(S.toRequest(q).panels).then(function (r) {
         if (seq !== calcSeq) return;
-        if (r && r.ok) { result = r; calcState = 'idle'; }
+        if (r && r.ok) {
+          // 단자대 용량이 메인과 다르면 자동으로 맞추고 다시 계산
+          var fixed = false;
+          (r.panels || []).forEach(function (pr, i) {
+            if (pr.tbFix && q.panels[i]) { S.replaceItem(q, i, pr.tbFix.from, pr.tbFix.to); fixed = true; }
+          });
+          if (fixed) { persist(); scheduleCalc(); render(); return; }
+          result = r; calcState = 'idle';
+        }
         else { calcState = r && r.error === 'network' ? 'network' : 'error'; if (r && r.error !== 'network') calcError = r.error; }
         render();
       });

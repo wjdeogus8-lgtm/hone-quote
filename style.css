@@ -286,3 +286,65 @@ main { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
 .quick-card.big { align-items: flex-start; overflow: hidden; }
 .quick-card.big .q-price { font-size: 15px; white-space: normal; word-break: keep-all; }
 .quick-card.big .q-main { padding-right: 30px; }
+
+/* ===== 최종 조합: 업자용 구조 + 큰 글씨 ===== */
+.brand { width: 100%; }
+.cart-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 24px; background: var(--surface); font-size: 18px; font-weight: 800; color: var(--ink); }
+.cart-pill .cnt { min-width: 28px; height: 28px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: 16px; display: grid; place-items: center; }
+.home { gap: 18px; }
+.home h1 { margin: 0; font-size: 34px; line-height: 42px; }
+.build-btn { margin: 0; }
+.hist-btn { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; border: 2px solid var(--separator); border-radius: var(--radius-lg); background: var(--surface);
+  color: var(--ink); padding: 18px; min-height: 100px; -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.hist-btn:active { transform: scale(.985); }
+.hist-btn .ico { width: 56px; height: 56px; flex: none; border-radius: 16px; background: var(--accent-tint); color: var(--accent-text); display: grid; place-items: center; }
+.hist-btn .txt { flex: 1; min-width: 0; }
+.hist-btn strong { display: block; font-size: 24px; line-height: 30px; font-weight: 900; }
+.hist-btn .txt span { display: block; font-size: 17px; line-height: 23px; color: var(--ink-secondary); }
+.hist-btn::after { content: "›"; font-size: 30px; color: var(--ink-secondary); }
+.size-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.size-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; border: 2px solid var(--separator); border-radius: 20px; background: var(--surface);
+  padding: 14px 12px; min-height: 130px; text-align: left; color: var(--ink); -webkit-tap-highlight-color: transparent; transition: transform .12s ease; }
+.size-tile:active { transform: scale(.97); }
+.size-tile .l { font-size: 44px; line-height: 50px; font-weight: 900; }
+.size-tile .b { font-size: 16px; line-height: 21px; color: var(--ink-secondary); }
+.size-tile .p { margin-top: auto; font-size: 19px; font-weight: 900; color: var(--accent-text); }
+.row-link { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 60px; padding: 0 18px; border: 0; border-radius: 18px; background: var(--surface);
+  font-size: 19px; font-weight: 700; color: var(--ink); }
+.row-link span:last-child { font-size: 26px; color: var(--ink-secondary); }
+.call-btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; border-radius: 18px; background: var(--surface); color: var(--ink);
+  font-size: 20px; font-weight: 800; text-decoration: none; border: 2px solid var(--separator); }
+.call-btn span { color: var(--accent-text); font-size: 22px; }
+.text-link { border: 0; background: none; min-height: 48px; font-size: 17px; font-weight: 600; color: var(--ink-secondary); }
+.size-card { display: flex; flex-direction: column; gap: 4px; background: var(--surface); border-radius: var(--radius-lg); padding: 22px 20px; margin-top: 8px; }
+.size-card .t { font-size: 22px; font-weight: 900; }
+.size-card .s { font-size: 17px; line-height: 24px; color: var(--ink-secondary); }
+.size-card .amt { font-size: 46px; line-height: 56px; font-weight: 900; letter-spacing: -1px; margin-top: 4px; }
+.xl-stepper { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.xl-stepper button { width: 84px; height: 84px; flex: none; border-radius: 22px; border: 2px solid var(--separator); background: var(--surface); font-size: 42px; font-weight: 700; color: var(--ink); }
+.xl-stepper button.plus { border: 0; background: var(--accent); color: var(--on-accent); }
+.xl-stepper button:disabled { opacity: .35; }
+.xl-stepper output { flex: 1; text-align: center; font-size: 56px; line-height: 64px; font-weight: 900; }
+.xl-stepper output small { font-size: 26px; font-weight: 800; }
+.sum-line { display: flex; justify-content: space-between; align-items: baseline; margin-top: 20px; padding-top: 16px; border-top: 2px solid var(--separator); font-size: 22px; font-weight: 800; }
+.sum-line .num { font-size: 32px; font-weight: 900; color: var(--accent-text); }
+.btn-col { display: flex; flex-direction: column; gap: 10px; }
+.btn.xl { min-height: 68px; font-size: 22px; font-weight: 900; }
+.pcard { background: var(--surface); border-radius: var(--radius-lg); padding: 6px 16px 12px; margin-bottom: 12px; }
+.pc-main { display: block; width: 100%; border: 0; background: none; text-align: left; padding: 12px 0 6px; color: var(--ink); }
+.pc-main .top { display: flex; align-items: baseline; gap: 10px; }
+.pc-main .nm { flex: 1; min-width: 0; font-size: 21px; line-height: 28px; font-weight: 900; }
+.pc-main .amount { font-size: 21px; font-weight: 900; white-space: nowrap; }
+.pc-main .meta { display: block; font-size: 17px; line-height: 24px; color: var(--ink-secondary); margin-top: 2px; }
+.pc-bot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hist-card { display: flex; flex-direction: column; gap: 6px; background: var(--surface); border-radius: var(--radius-lg); padding: 16px; margin-bottom: 12px; }
+.hist-card .top { display: flex; align-items: center; justify-content: space-between; }
+.hist-card .d { font-size: 16px; font-weight: 700; color: var(--ink-secondary); }
+.hist-card .st { font-size: 14px; font-weight: 800; padding: 3px 10px; border-radius: 8px; background: var(--fill); color: var(--ink-secondary); }
+.hist-card .st.ok { background: #E3F4E8; color: #1D6B34; }
+.hist-card .site { font-size: 21px; line-height: 28px; font-weight: 900; }
+.hist-card .sum { font-size: 16px; line-height: 23px; color: var(--ink-secondary); }
+.hist-card .bot { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+.hist-card .amt { flex: 1; font-size: 20px; font-weight: 900; }
+.hist-card .btn { flex: none; padding: 0 20px; }
+@media (prefers-color-scheme: dark) { .hist-card .st.ok { background: #1E3A27; color: #7FD69A; } }

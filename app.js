@@ -91,21 +91,77 @@
   }
 
   // ---------- 화면들 ----------
+  // ---------- 지난 견적 기록 (이 휴대폰에만 저장) ----------
+  var HKEY = 'dh-history';
+  function loadHistory() { try { var h = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+  function saveHistory(entry) { var h = loadHistory(); h.unshift(entry); try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 30))); } catch (e) {} }
+  function fmtDate(t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  var histFilter = 'all', sizeQty = 1;
+
   function homeView() {
+    var last = loadHistory()[0];
+    var sizes = sizePresets();
     return '<section class="home">' +
-      '<div class="brand"><img src="mark.png" alt="" width="44" height="44"><span><span class="name">' + CO.name + '</span><span class="slogan">' + CO.slogan + '</span></span></div>' +
-      '<div><h1>가설분전반,<br><em>전화 없이</em> 바로 견적</h1>' +
-      '<p class="lead">차단기 구성만 넣으면 맞는 함과 예상 금액이 바로 나와요.</p></div>' +
-      '<div class="choice">' +
-      '<button class="big-btn primary" data-act="start"><span class="ico" aria-hidden="true">⚡︎</span><span class="txt"><strong>가설분전반 바로 견적</strong><span>' + (q.panels.length ? '작성 중인 견적 ' + q.panels.length + '면 이어서 하기' : '대·중·소나 자주 나가는 구성을 바로 골라요') + '</span></span></button>' +
-      '<button class="big-btn" data-act="photo"><span class="ico" aria-hidden="true">📷</span><span class="txt"><strong>사진·도면으로 견적 요청</strong><span>정식 분전반·동력반도 도면만 보내세요</span></span></button>' +
-      '</div>' +
-      '<div class="trust" aria-label="회사 소개"><div><strong>1997</strong><span>설립</span></div><div><strong>파주</strong><span>자체 공장 제작</span></div><div><strong>단상·3상</strong><span>모든 용량</span></div></div>' +
-      '<div><p class="group-title" style="margin-top:0">문의</p><div class="list contact-list">' +
-      '<a class="row" href="tel:' + CO.tel + '"><span class="ico" aria-hidden="true">☎︎</span><span class="grow label">전화</span><span class="val">' + CO.telLabel + '</span></a>' +
-      '<a class="row" href="mailto:' + CO.email + '"><span class="ico navy" aria-hidden="true">✉︎</span><span class="grow label">이메일</span><span class="val">' + CO.email + '</span></a>' +
-      '</div><p class="footnote" style="margin-top:8px">' + CO.name + ' · ' + CO.addr + '</p></div>' +
+      '<div class="brand"><img src="mark.png" alt="" width="44" height="44"><span style="flex:1"><span class="name">' + CO.name + '</span><span class="slogan">' + CO.slogan + '</span></span>' +
+      '<button class="cart-pill" data-go="#/quote">내 견적' + (q.panels.length ? '<span class="cnt">' + q.panels.length + '</span>' : '') + '</button></div>' +
+      '<h1>무엇을 할까요?</h1>' +
+      '<button class="build-btn" data-act="add-panel"><span class="ico" aria-hidden="true">＋</span><span class="txt"><strong>직접 구성하기</strong><span>차단기를 골라 만들기</span></span></button>' +
+      '<button class="hist-btn" data-go="#/history"><span class="ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>' +
+        '<span class="txt"><strong>지난 견적 다시</strong><span>' + (last ? '최근: ' + fmtDate(last.at) + ' ' + esc(last.site || '') : '보낸 견적이 여기에 모여요') + '</span></span></button>' +
+      (sizes.length ? '<div><p class="group-title" style="margin-top:0">크기로 바로 고르기</p><div class="size-grid">' + sizes.map(function (pr) {
+        var info = presetInfo(pr), price = quickPrices[pr.id];
+        return '<button class="size-tile" data-go="#/size/' + esc(pr.id) + '" aria-label="' + esc(pr.label) + '"><span class="l">' + esc(String(pr.label).replace(/^가설분전반\s*/, '')) + '</span>' +
+          '<span class="b">' + esc(info.box) + '</span><span class="p num">' + (price ? man(price) : '&nbsp;') + '</span></button>';
+      }).join('') + '</div></div>' : '') +
+      '<button class="row-link" data-go="#/more"><span>자주 나가는 구성 10가지</span><span aria-hidden="true">›</span></button>' +
+      '<a class="call-btn" href="tel:' + CO.tel + '"><span aria-hidden="true">☎︎</span>전화로 주문 ' + CO.telLabel + '</a>' +
+      '<button class="text-link" data-act="photo">사진·도면으로 견적 요청 ›</button>' +
+      '<p class="footnote">' + CO.name + ' · ' + CO.addr + ' · ' + CO.email + '</p>' +
       '</section>';
+  }
+  function man(n) { var v = n / 10000; return (Math.round(v * 10) / 10).toString() + '만원'; }
+
+  function sizeView(id) {
+    var pr = quickPresets().filter(function (x) { return x.id === id; })[0];
+    if (!pr) { return nav('#/', '처음', '') + '<p class="status">' + BUSY + '</p>'; }
+    var info = presetInfo(pr), price = quickPrices[pr.id];
+    return nav('#/', '처음', '') +
+      '<div class="size-card"><span class="t">' + esc(pr.label) + '</span><span class="s">' + esc(info.box) + ' 함 · 메인 ' + esc(info.main) + '</span>' +
+      '<span class="amt num">' + (price ? won(price) : price === null ? '견적 문의' : BUSY) + '</span><span class="s">1면 · 부가세 별도</span></div>' +
+      '<h1 class="title-1" style="margin-top:20px">몇 면 필요하세요?</h1>' +
+      '<div class="xl-stepper" role="group" aria-label="면 수">' +
+        '<button data-act="size-qty" data-d="-1" aria-label="빼기"' + (sizeQty <= 1 ? ' disabled' : '') + '>−</button>' +
+        '<output class="num">' + sizeQty + '<small> 면</small></output>' +
+        '<button class="plus" data-act="size-qty" data-d="1" aria-label="더하기">+</button></div>' +
+      '<div class="sum-line"><span>합계</span><span class="num">' + (price ? won(price * sizeQty) : '-') + '</span></div>' +
+      '<div class="bottom-bar"><div class="inner"><div class="btn-col">' +
+        '<button class="btn primary xl" data-act="size-add" data-id="' + esc(pr.id) + '">내 견적에 담기</button>' +
+        '<button class="btn" data-act="size-edit" data-id="' + esc(pr.id) + '">들어가는 차단기 보기·고치기</button></div></div></div>';
+  }
+
+  function moreView() {
+    var more = presetsBy(function (p) { return /^t\d/.test(p.id); });
+    return nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">자주 나가는 구성</h1><p class="secondary">최근 3년 많이 나간 순이에요. 누르면 내 견적에 담겨요.</p></div>' +
+      '<div class="quick-grid">' + more.map(function (pr) { return quickCard(pr, false); }).join('') + '</div>' +
+      '<div class="bottom-bar"><div class="inner"><div class="btn-row"><button class="btn primary" data-go="#/quote">내 견적 보기' + (q.panels.length ? ' (' + q.panels.length + ')' : '') + '</button></div></div></div>';
+  }
+
+  function historyView() {
+    var all = loadHistory();
+    var list = all.filter(function (h) { return histFilter === 'all' || (histFilter === 'order' ? h.kind === 'order' : h.kind !== 'order'); });
+    var html = nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">지난 견적</h1><p class="secondary">이 휴대폰에서 보낸 견적이에요.</p></div>' +
+      '<div class="segmented" role="group" aria-label="보기" style="margin-bottom:16px">' + [['all', '전체'], ['order', '주문'], ['quote', '견적만']].map(function (f) {
+        return '<button data-act="hist-filter" data-v="' + f[0] + '" aria-pressed="' + (histFilter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>';
+    if (!list.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 보낸 견적이 없어요</p><p style="margin:4px 0 0">견적이나 주문을 보내면 여기에 모여서, 다음에 그대로 다시 담을 수 있어요.</p></div>';
+    list.forEach(function (h) {
+      var k = all.indexOf(h);
+      var sum = (h.panels || []).map(function (p) { return p.name + ' ' + p.qty + '면'; }).join(' · ');
+      html += '<div class="hist-card"><div class="top"><span class="d">' + fmtDate(h.at) + '</span><span class="st' + (h.kind === 'order' ? ' ok' : '') + '">' + (h.kind === 'order' ? '주문' : '견적') + '</span></div>' +
+        '<span class="site">' + esc(h.site || '현장 이름 없음') + '</span><span class="sum">' + esc(sum) + '</span>' +
+        '<div class="bot"><span class="amt num">' + (h.total ? won(h.total) : '') + '</span><button class="btn primary" data-act="hist-add" data-i="' + k + '">다시 담기</button></div></div>';
+    });
+    if (list.length) html += '<p class="footnote" style="margin-top:12px">다시 담으면 지금 단가로 새로 계산돼요. 지난 금액과 다를 수 있어요.</p>';
+    return html;
   }
 
   function nav(backHash, backLabel, right) {
@@ -140,27 +196,22 @@
   }
 
   function quoteView() {
-    var html = nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">견적 구성</h1>' +
-      '<p class="secondary">차단기를 직접 골라 만들거나, 아래 대·중·소를 눌러 바로 견적을 받으세요.</p></div>' + calcStatus() +
-      (q.panels.length < S.MAX_PANELS ? '<button class="build-btn" data-act="add-panel"><span class="ico" aria-hidden="true">＋</span><span class="txt"><strong>직접 구성하기</strong><span>메인·분기 차단기를 골라 내 판넬 만들기</span></span></button>' : '') +
-      (q.panels.length ? '' : quickView()) +
-      '<p class="group-title">내 견적' + (q.panels.length ? ' · ' + q.panels.length + '종' : '') + '</p>';
-    if (!q.panels.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 판넬이 없어요</p><p style="margin:4px 0 0">직접 구성하기나 대·중·소를 눌러 시작하세요.</p></div>';
+    var html = nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">내 견적</h1></div>' + calcStatus();
+    if (!q.panels.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 담은 판넬이 없어요</p><p style="margin:4px 0 0">처음 화면에서 직접 구성하거나 크기를 골라 주세요.</p></div>';
     q.panels.forEach(function (p, i) {
       var r = panelResult(i);
-      var amount = !r ? (calcState === 'busy' ? BUSY : '') : r.unitAmount == null ? '<span class="badge alert">견적 문의</span>' : won(r.unitAmount);
-      html += '<button class="panel-card" data-go="#/panel/' + i + '"><span class="body"><span class="top" style="display:flex"><span class="headline">' + esc(p.name) + '</span>' +
-        '<span class="amount num">' + amount + '</span></span>' +
-        '<span class="meta" style="display:block">' + p.qty + '면 · ' + (r && r.box ? '함 ' + esc(boxLabel(r.box)) + (r.beck ? ' (베크판)' : '') : '함 자동 추천') +
-        ' · 품목 ' + p.items.length + '종' + (r && r.unitAmount != null && p.qty > 1 ? ' · 합계 ' + won(r.unitAmount * p.qty) : '') + '</span></span></button>';
+      var amount = !r ? (calcState === 'busy' ? BUSY : '') : r.unitAmount == null ? '<span class="badge alert">견적 문의</span>' : won(r.unitAmount * p.qty);
+      html += '<div class="pcard"><button class="pc-main" data-go="#/panel/' + i + '"><span class="top"><span class="nm">' + esc(p.name) + '</span><span class="amount num">' + amount + '</span></span>' +
+        '<span class="meta">' + (r && r.box ? esc(boxLabel(r.box)) + ' 함' + (r.beck ? ' (베크판)' : '') : '함 자동 추천') + (r && r.unitAmount != null ? ' · 1면 ' + won(r.unitAmount) : '') + '</span></button>' +
+        '<div class="pc-bot"><button class="link-btn" data-go="#/panel/' + i + '">고치기 ›</button>' + stepper('panel-qty', i, p.qty, 1) + '</div></div>';
     });
-    if (q.panels.length) html += quickView('판넬 더 넣기 · 가설분전반');
+    if (q.panels.length < S.MAX_PANELS) html += '<button class="add-btn" data-go="#/">+ 판넬 더 넣기</button>';
     var total = result && calcState === 'idle' ? result.total : null;
-    html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">총 예상 금액</span>' +
+    html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">총 금액</span>' +
       '<span class="total num">' + (calcState === 'busy' ? BUSY : total != null ? won(total) : '-') + '</span></div>' +
       '<p class="note">' + NOTICE + (result && result.hasInquiry ? ' 견적 문의 판넬은 총액에서 빠져 있어요.' : '') + '</p>' +
-      '<div class="btn-row"><button class="btn" data-go="#/print"' + (q.panels.length ? '' : ' disabled') + '>견적서 보기</button>' +
-      '<button class="btn primary" data-go="#/request/quote"' + (q.panels.length ? '' : ' disabled') + '>견적 요청·주문</button></div></div></div>';
+      '<div class="btn-row"><button class="btn" data-go="#/print"' + (q.panels.length ? '' : ' disabled') + '>견적서 받기</button>' +
+      '<button class="btn primary" data-go="#/request/order"' + (q.panels.length ? '' : ' disabled') + '>주문하기</button></div></div></div>';
     return html;
   }
 
@@ -170,7 +221,7 @@
     var r = panelResult(i);
     var items = p.items.slice().sort(function (a, b) { return parseAF(b) - parseAF(a); });
     var mainKey = items[0] && parseAF(items[0]) > 0 ? itemLabel(items[0]) : null;
-    var html = nav('#/quote', '견적 구성', '<button class="danger-btn" data-act="del-panel" data-i="' + i + '">삭제</button>') +
+    var html = nav('#/quote', '내 견적', '<button class="danger-btn" data-act="del-panel" data-i="' + i + '">삭제</button>') +
       '<div class="page-head"><input class="input title-2" style="font-weight:700" aria-label="판넬 이름" data-act="panel-name" data-i="' + i + '" value="' + esc(p.name) + '"></div>' +
       '<div class="list"><div class="row"><span class="grow label">면 수량</span>' + stepper('panel-qty', i, p.qty, 1) + '</div>' +
       (S.mainPoles(p.items) === 3 ? '<div class="row"><span class="grow label">전압 <span class="sub">메인 3P</span></span>' +
@@ -217,7 +268,7 @@
 
   function printView() {
     var d = new Date(), date = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
-    var html = '<div class="no-print">' + nav('#/quote', '견적 구성', '<button class="btn primary" style="flex:none;min-height:44px" data-act="print">PDF 저장·인쇄</button>') + '</div>' +
+    var html = '<div class="no-print">' + nav('#/quote', '내 견적', '<button class="btn primary" style="flex:none;min-height:44px" data-act="print">PDF 저장·인쇄</button>') + '</div>' +
       '<article class="doc"><header class="doc-head"><div class="doc-head-row"><div><h1 class="title-1">예상 견적서</h1><p class="secondary" style="margin:4px 0 0">' + date + ' · 가설분전반</p></div>' +
       '<div class="doc-brand"><img src="mark.png" alt="" width="40" height="40"><span><span class="headline" style="display:block">' + CO.name + '</span><span class="caption">' + CO.slogan + '</span></span></div></div>' +
       '<p class="doc-supplier"><strong>공급자</strong> ' + CO.name + ' (대표 ' + CO.ceo + ') · 사업자등록번호 ' + CO.bizNo + '<br>' + CO.addr + '<br>전화 ' + CO.telLabel + ' · 팩스 ' + CO.fax + ' · ' + CO.email + '</p></header>';
@@ -242,7 +293,7 @@
 
   function requestView(kind) {
     var photo = kind === 'photo';
-    var html = nav(photo ? '#/' : '#/quote', photo ? '처음' : '견적 구성', '') +
+    var html = nav(photo ? '#/' : '#/quote', photo ? '처음' : '내 견적', '') +
       '<div class="page-head"><h1 class="title-1">' + (photo ? '사진·도면 견적 요청' : '견적 요청·주문') + '</h1>' +
       '<p class="secondary">' + (photo ? '도면이나 현장 사진을 보내 주시면 확인 후 연락드려요.' : (result ? '총 예상 금액 ' + won(result.total) + ' (부가세 별도)' : '')) + '</p></div>';
     if (!photo) {
@@ -325,6 +376,9 @@
     else if (r[0] === 'print') html = printView();
     else if (r[0] === 'request') html = requestView(r[1] || 'quote');
     else if (r[0] === 'done') html = doneView(r[1]);
+    else if (r[0] === 'size') html = sizeView(r[1]);
+    else if (r[0] === 'more') html = moreView();
+    else if (r[0] === 'history') html = historyView();
     else html = homeView();
     var active = document.activeElement, keep = active && active.dataset && (active.dataset.f || (active.dataset.act === 'panel-name' && 'panel-name'));
     var sel = active && active.selectionStart;
@@ -344,6 +398,26 @@
     var a = t.dataset.act, i = Number(t.dataset.i);
     if (a === 'close-sheet') { if (e.target === t || t.tagName === 'BUTTON') { sheet = null; render(); } return; }
     if (a === 'start') { scheduleCalc(); go('#/quote'); }
+    else if (a === 'size-qty') { sizeQty = Math.max(1, Math.min(99, sizeQty + Number(t.dataset.d))); render(); }
+    else if (a === 'size-add' || a === 'size-edit') {
+      var sp = quickPresets().filter(function (x) { return x.id === t.dataset.id; })[0];
+      var sn = sp ? S.addPanel(q, { name: sp.label, qty: sizeQty }) : -1;
+      if (sn >= 0) { S.applyPreset(q, sn, sp); sizeQty = 1; changed(); go(a === 'size-edit' ? '#/panel/' + sn : '#/quote'); }
+      else if (sp) showToast('판넬은 ' + S.MAX_PANELS + '개까지 넣을 수 있어요');
+    }
+    else if (a === 'hist-filter') { histFilter = t.dataset.v; render(); }
+    else if (a === 'hist-add') {
+      var he = loadHistory()[i], added = 0;
+      (he && he.panels || []).forEach(function (hp) {
+        if (q.panels.length >= S.MAX_PANELS) return;
+        var hn = S.addPanel(q, { name: hp.name, qty: hp.qty });
+        q.panels[hn].items = (hp.items || []).map(function (it) { return { name: it.name, spec: it.spec, qty: it.qty }; });
+        q.panels[hn].boxChoice = hp.boxChoice || 'auto'; if (hp.volt) q.panels[hn].volt = hp.volt;
+        if (hp.presetId) { q.panels[hn].presetId = hp.presetId; }
+        added++;
+      });
+      if (added) { showToast('지난 견적을 담았어요'); changed(); go('#/quote'); }
+    }
     else if (a === 'quick') {
       var qp = quickPresets().filter(function (x) { return x.id === t.dataset.id; })[0];
       var qn = qp ? S.addPanel(q, { name: String(qp.label).replace(/^소형\s*/, ''), qty: 1 }) : -1;
@@ -407,12 +481,14 @@
       sendState = '';
       if (r && r.ok) {
         try { localStorage.setItem('hone-customer', JSON.stringify({ company: form.company, name: form.name, phone: form.phone })); } catch (e) {}
+        if (kind !== 'photo') saveHistory({ id: r.id || '', at: Date.now(), kind: kind, site: form.site || form.company, total: result ? result.total : null,
+          panels: q.panels.map(function (pp) { return JSON.parse(JSON.stringify(pp)); }) });
         files = []; go('#/done/' + (r.id || ''));
       } else { sendError = r && r.error === 'network' ? '연결이 원활하지 않아요. 잠시 후 다시 눌러 주세요. 입력하신 내용은 그대로 있어요.' : (r && r.error) || '보내지 못했어요.'; render(); }
     });
   }
 
-  window.addEventListener('hashchange', function () { sheet = null; sendError = ''; render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', function () { sheet = null; sendError = ''; if (route()[0] !== 'size') sizeQty = 1; render(); window.scrollTo(0, 0); });
   API.getOptions().then(function (o) { if (o && o.ok) { options = o; render(); loadQuickPrices(); } });
   scheduleCalc();
   render();

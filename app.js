@@ -488,7 +488,18 @@
     });
   }
 
-  window.addEventListener('hashchange', function () { sheet = null; sendError = ''; if (route()[0] !== 'size') sizeQty = 1; render(); window.scrollTo(0, 0); });
+  // 품목 없이 비어 있는 판넬은 그 판넬 화면을 벗어나면 지운다 (직접 구성하기 눌렀다가 그냥 나간 경우)
+  function dropEmptyPanels(keep) {
+    var before = q.panels.length;
+    q.panels = q.panels.filter(function (p, k) { return k === keep || p.items.length > 0; });
+    if (q.panels.length !== before) { persist(); scheduleCalc(); }
+  }
+  dropEmptyPanels(route()[0] === 'panel' ? Number(route()[1]) : -1);
+  window.addEventListener('hashchange', function () {
+    sheet = null; sendError = ''; if (route()[0] !== 'size') sizeQty = 1;
+    var r = route(); dropEmptyPanels(r[0] === 'panel' ? Number(r[1]) : -1);
+    render(); window.scrollTo(0, 0);
+  });
   API.getOptions().then(function (o) { if (o && o.ok) { options = o; render(); loadQuickPrices(); } });
   scheduleCalc();
   render();

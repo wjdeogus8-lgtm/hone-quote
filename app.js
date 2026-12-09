@@ -317,9 +317,14 @@
     else if (r) {
       var auto = p.boxChoice === 'auto' || p.boxChoice === 'beck' || p.boxChoice === 'up';
       html += '<div class="list"><div class="row"><span class="grow"><span class="label">' + (r.box ? esc(boxLabel(r.box)) : '큰 함 — 견적 문의') + '</span>' +
-        '<span class="sub" style="display:block">' + (auto ? '자동 추천' : '직접 고름') + ' · 필요 길이 ' + r.needMm + 'mm</span></span>' +
+        '<span class="sub" style="display:block">' + (p.boxChoice === 'up' ? '한 치수 크게' : auto ? '자동 추천' : '직접 고름') + ' · 필요 길이 ' + r.needMm + 'mm</span></span>' +
         '<button class="link-btn" data-act="open-box" data-i="' + i + '">바꾸기</button></div></div>';
-      if (r.options) {
+      if (r.options && r.options.baseBox) {
+        var upPick = p.boxChoice === 'up';
+        html += '<p class="caption" style="margin:12px 4px 6px">같은 구성이라도 한 치수 큰 함을 쓰시는 분이 많아요. 골라 주세요.</p>' +
+          '<button class="option" data-act="box-choice" data-i="' + i + '" data-v="auto" aria-pressed="' + !upPick + '"><span class="dot"></span><span class="grow"><span class="label">추천 함</span><span class="sub" style="display:block">' + esc(boxLabel(r.options.baseBox)) + ' · 딱 맞게</span></span><span class="headline num" style="white-space:nowrap">' + won(r.options.baseAmount) + '</span></button>' +
+          '<button class="option" data-act="box-choice" data-i="' + i + '" data-v="up" aria-pressed="' + upPick + '"><span class="dot"></span><span class="grow"><span class="label">한 치수 큰 함</span><span class="sub" style="display:block">' + esc(boxLabel(r.options.upBox)) + ' · 배선 여유</span></span><span class="headline num" style="white-space:nowrap">' + won(r.options.upAmount) + '</span></button>';
+      } else if (r.options) {
         var up = p.boxChoice === 'up';
         html += '<button class="option" data-act="box-choice" data-i="' + i + '" data-v="beck" aria-pressed="' + !up + '"><span class="dot"></span><span class="grow"><span class="label">작은 함 ' + esc(boxLabel(r.options.beckBox)) + ' + 베크판</span><span class="sub" style="display:block">더 저렴 · 메인을 위로 올려 달아요</span></span><span class="headline num">' + won(r.options.beckAmount) + '</span></button>' +
           '<button class="option" data-act="box-choice" data-i="' + i + '" data-v="up" aria-pressed="' + up + '"><span class="dot"></span><span class="grow"><span class="label">한 단계 큰 함 ' + esc(boxLabel(r.options.upBox)) + '</span><span class="sub" style="display:block">여유 있게 · 배선 공간 넉넉</span></span><span class="headline num">' + won(r.options.upAmount) + '</span></button>';

@@ -1,4 +1,4 @@
-// H.one 가설분전반 견적 — 화면
+// 대현상사 가설분전반 견적 — 화면
 (function () {
   var S = window.HoneState, API = window.HoneApi, RQ = window.HoneRequest;
   var app = document.getElementById('app'), sheetRoot = document.getElementById('sheet-root');
@@ -16,6 +16,9 @@
     { id: 'misc', label: '콘센트', groups: ['outlet'] },
     { id: 'etc', label: '기타', groups: ['timer', 'etc'] }
   ];
+  var CO = { name: '대현상사', slogan: 'Make Your Light', ceo: '정재현', bizNo: '210-01-60131',
+    addr: '경기도 파주시 방촌로348번길 21-11 (맥금동)', tel: '031-945-0962', telLabel: '031-945-0962~3', fax: '031-945-1877', email: 'dh7619@naver.com' };
+  var BUSY = '<span class="calc-dot" aria-hidden="true"></span>계산 중…';
   var NOTICE = '표준 단가 기준 예상 금액입니다. 최종 금액은 확인 후 확정됩니다. (부가세 별도)';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -67,14 +70,18 @@
   // ---------- 화면들 ----------
   function homeView() {
     return '<section class="home">' +
-      '<img class="logo" src="logo-light.svg" alt="H.one 에이치원 전기조명 — 배전반 · 조명 · 전기자재" width="750" height="148">' +
-      '<div><h1>가설분전반,<br>전화 없이 바로 견적</h1>' +
+      '<div class="brand"><img src="mark.png" alt="" width="44" height="44"><span><span class="name">' + CO.name + '</span><span class="slogan">' + CO.slogan + '</span></span></div>' +
+      '<div><h1>가설분전반,<br><em>전화 없이</em> 바로 견적</h1>' +
       '<p class="lead">차단기 구성만 넣으면 맞는 함과 예상 금액이 바로 나와요.</p></div>' +
       '<div class="choice">' +
-      '<button class="big-btn primary" data-act="start"><strong>가설분전반 바로 견적</strong><span>' + (q.panels.length ? '작성 중인 견적 ' + q.panels.length + '면 이어서 하기' : '프리셋이나 차단기 구성으로 시작') + '</span></button>' +
-      '<button class="big-btn" data-act="photo"><strong>사진·도면으로 견적 요청</strong><span>정식 분전반·동력반도 도면만 보내 주세요</span></button>' +
+      '<button class="big-btn primary" data-act="start"><span class="ico" aria-hidden="true">⚡︎</span><span class="txt"><strong>가설분전반 바로 견적</strong><span>' + (q.panels.length ? '작성 중인 견적 ' + q.panels.length + '면 이어서 하기' : '자주 쓰는 구성이나 차단기로 시작') + '</span></span></button>' +
+      '<button class="big-btn" data-act="photo"><span class="ico" aria-hidden="true">📷</span><span class="txt"><strong>사진·도면으로 견적 요청</strong><span>정식 분전반·동력반도 도면만 보내세요</span></span></button>' +
       '</div>' +
-      '<p class="caption contact">에이치원 전기조명 · 분전반 제작은 단상·3상 모든 용량 가능합니다.</p>' +
+      '<div class="trust" aria-label="회사 소개"><div><strong>1997</strong><span>설립</span></div><div><strong>파주</strong><span>자체 공장 제작</span></div><div><strong>단상·3상</strong><span>모든 용량</span></div></div>' +
+      '<div><p class="group-title" style="margin-top:0">문의</p><div class="list contact-list">' +
+      '<a class="row" href="tel:' + CO.tel + '"><span class="ico" aria-hidden="true">☎︎</span><span class="grow label">전화</span><span class="val">' + CO.telLabel + '</span></a>' +
+      '<a class="row" href="mailto:' + CO.email + '"><span class="ico navy" aria-hidden="true">✉︎</span><span class="grow label">이메일</span><span class="val">' + CO.email + '</span></a>' +
+      '</div><p class="footnote" style="margin-top:8px">' + CO.name + ' · ' + CO.addr + '</p></div>' +
       '</section>';
   }
 
@@ -91,19 +98,19 @@
   function quoteView() {
     var html = nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">견적 구성</h1>' +
       '<p class="secondary">판넬(분전반)마다 구성과 면 수량을 넣어 주세요.</p></div>' + calcStatus();
-    if (!q.panels.length) html += '<div class="empty">아직 판넬이 없어요.</div>';
+    if (!q.panels.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 판넬이 없어요</p><p style="margin:4px 0 0">아래 판넬 추가를 눌러 시작하세요.</p></div>';
     q.panels.forEach(function (p, i) {
       var r = panelResult(i);
-      var amount = !r ? (calcState === 'busy' ? '계산 중…' : '') : r.unitAmount == null ? '<span class="badge alert">견적 문의</span>' : won(r.unitAmount);
-      html += '<button class="panel-card" data-go="#/panel/' + i + '"><div class="top"><span class="headline">' + esc(p.name) + '</span>' +
-        '<span class="amount num">' + amount + '</span></div>' +
-        '<div class="meta">' + p.qty + '면 · ' + (r && r.box ? '함 ' + esc(boxLabel(r.box)) + (r.beck ? ' (베크판)' : '') : '함 자동 추천') +
-        ' · 품목 ' + p.items.length + '종' + (r && r.unitAmount != null && p.qty > 1 ? ' · 합계 ' + won(r.unitAmount * p.qty) : '') + '</div></button>';
+      var amount = !r ? (calcState === 'busy' ? BUSY : '') : r.unitAmount == null ? '<span class="badge alert">견적 문의</span>' : won(r.unitAmount);
+      html += '<button class="panel-card" data-go="#/panel/' + i + '"><span class="body"><span class="top" style="display:flex"><span class="headline">' + esc(p.name) + '</span>' +
+        '<span class="amount num">' + amount + '</span></span>' +
+        '<span class="meta" style="display:block">' + p.qty + '면 · ' + (r && r.box ? '함 ' + esc(boxLabel(r.box)) + (r.beck ? ' (베크판)' : '') : '함 자동 추천') +
+        ' · 품목 ' + p.items.length + '종' + (r && r.unitAmount != null && p.qty > 1 ? ' · 합계 ' + won(r.unitAmount * p.qty) : '') + '</span></span></button>';
     });
     if (q.panels.length < S.MAX_PANELS) html += '<button class="add-btn" data-act="add-panel">+ 판넬 추가</button>';
     var total = result && calcState === 'idle' ? result.total : null;
     html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">총 예상 금액</span>' +
-      '<span class="total num">' + (calcState === 'busy' ? '계산 중…' : total != null ? won(total) : '-') + '</span></div>' +
+      '<span class="total num">' + (calcState === 'busy' ? BUSY : total != null ? won(total) : '-') + '</span></div>' +
       '<p class="note">' + NOTICE + (result && result.hasInquiry ? ' 견적 문의 판넬은 총액에서 빠져 있어요.' : '') + '</p>' +
       '<div class="btn-row"><button class="btn" data-go="#/print"' + (q.panels.length ? '' : ' disabled') + '>견적서 보기</button>' +
       '<button class="btn primary" data-go="#/request/quote"' + (q.panels.length ? '' : ' disabled') + '>견적 요청·주문</button></div></div></div>';
@@ -142,7 +149,7 @@
         '이(가) 빠져 있어요. 보통 같이 들어갑니다.<br><button class="btn primary" style="width:auto;padding:0 18px" data-act="add-suggest" data-i="' + i + '">같이 넣기</button></div>';
     }
     html += '<p class="group-title">함(외함)</p>';
-    if (calcState === 'busy') html += '<div class="list"><div class="row secondary">계산 중…</div></div>';
+    if (calcState === 'busy') html += '<div class="list"><div class="row secondary">' + BUSY + '</div></div>';
     else if (r) {
       var auto = p.boxChoice === 'auto' || p.boxChoice === 'beck' || p.boxChoice === 'up';
       html += '<div class="list"><div class="row"><span class="grow"><span class="label">' + (r.box ? esc(boxLabel(r.box)) : '큰 함 — 견적 문의') + '</span>' +
@@ -156,7 +163,7 @@
       (r.flags || []).forEach(function (f) { html += '<p class="caption alert-text" style="margin:8px 4px 0">' + esc(f) + '</p>'; });
     } else html += calcStatus();
     var amount = r ? (r.unitAmount == null ? '견적 문의' : won(r.unitAmount)) : '-';
-    html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">1면 예상 금액</span><span class="total num">' + (calcState === 'busy' ? '계산 중…' : amount) + '</span></div>' +
+    html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">1면 예상 금액</span><span class="total num">' + (calcState === 'busy' ? BUSY : amount) + '</span></div>' +
       '<p class="note">' + NOTICE + '</p><div class="btn-row"><button class="btn primary" data-go="#/quote">완료</button></div></div></div>';
     return html;
   }
@@ -164,8 +171,9 @@
   function printView() {
     var d = new Date(), date = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
     var html = '<div class="no-print">' + nav('#/quote', '견적 구성', '<button class="btn primary" style="flex:none;min-height:44px" data-act="print">PDF 저장·인쇄</button>') + '</div>' +
-      '<article class="doc"><header class="doc-head"><img class="logo" src="logo-light.svg" alt="H.one 에이치원 전기조명" width="750" height="148" style="max-width:300px">' +
-      '<div><h1 class="title-1">예상 견적서</h1><p class="secondary">' + date + ' · 가설분전반</p></div></header>';
+      '<article class="doc"><header class="doc-head"><div class="doc-head-row"><div><h1 class="title-1">예상 견적서</h1><p class="secondary" style="margin:4px 0 0">' + date + ' · 가설분전반</p></div>' +
+      '<div class="doc-brand"><img src="mark.png" alt="" width="40" height="40"><span><span class="headline" style="display:block">' + CO.name + '</span><span class="caption">' + CO.slogan + '</span></span></div></div>' +
+      '<p class="doc-supplier"><strong>공급자</strong> ' + CO.name + ' (대표 ' + CO.ceo + ') · 사업자등록번호 ' + CO.bizNo + '<br>' + CO.addr + '<br>전화 ' + CO.telLabel + ' · 팩스 ' + CO.fax + ' · ' + CO.email + '</p></header>';
     html += '<table class="doc-table"><thead><tr><th>판넬</th><th>함</th><th class="r">면</th><th class="r">1면 금액</th><th class="r">합계</th></tr></thead><tbody>';
     q.panels.forEach(function (p, i) {
       var r = panelResult(i) || {};
@@ -181,7 +189,7 @@
         '</tbody></table></section>';
     });
     html += '<p class="caption" style="margin-top:24px">' + NOTICE + ' 견적 유효기간 15일.</p>' +
-      '<p class="caption">에이치원 전기조명 (H.one) · 배전반 · 조명 · 전기자재</p></article>';
+      '<p class="caption">' + CO.name + ' · 수배전반 · 분전반 · 가설 조명 · 전기자재 · 문의 ' + CO.telLabel + '</p></article>';
     return html;
   }
 
@@ -209,7 +217,7 @@
         '<div class="thumbs">' + files.map(function (f) { return f.preview ? '<img src="' + f.preview + '" alt="' + esc(f.name) + '">' : '<span class="caption">' + esc(f.name) + '</span>'; }).join('') + '</div></div>';
     }
     if (sendError) html += '<p class="status alert-text" role="alert">' + esc(sendError) + '</p>';
-    html += '<div class="bottom-bar"><div class="inner"><p class="note">보내 주시면 영업일 기준 당일 연락드려요.</p><div class="btn-row">' +
+    html += '<div class="bottom-bar"><div class="inner"><p class="note">보내 주시면 영업일 기준 당일 연락드려요. 급하시면 ' + CO.telLabel + '</p><div class="btn-row">' +
       '<button class="btn primary" data-act="send" data-v="' + kind + '"' + (sendState === 'busy' ? ' disabled' : '') + '>' +
       (sendState === 'busy' ? '보내는 중…' : kind === 'order' ? '주문 보내기' : '요청 보내기') + '</button></div></div></div>';
     return html;

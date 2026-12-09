@@ -115,6 +115,7 @@
       }).join('') + '</div></div>' : '') +
       '<button class="row-link" data-go="#/more"><span>자주 나가는 구성 10가지</span><span aria-hidden="true">›</span></button>' +
       '<a class="call-btn" href="tel:' + CO.tel + '"><span aria-hidden="true">☎︎</span>전화로 주문 ' + CO.telLabel + '</a>' +
+      '<button class="text-link" data-go="#/ask/1">구성이 헷갈리면 질문으로 정하기 ›</button>' +
       '<button class="text-link" data-act="photo">사진·도면으로 견적 요청 ›</button>' +
       '<p class="footnote">' + CO.name + ' · ' + CO.addr + ' · ' + CO.email + '</p>' +
       '</section>';
@@ -137,6 +138,70 @@
       '<div class="bottom-bar"><div class="inner"><div class="btn-col">' +
         '<button class="btn primary xl" data-act="size-add" data-id="' + esc(pr.id) + '">내 견적에 담기</button>' +
         '<button class="btn" data-act="size-edit" data-id="' + esc(pr.id) + '">들어가는 차단기 보기·고치기</button></div></div></div>';
+  }
+
+  // ---------- 질문형 견적 ----------
+  var ask = { phase: '3', main: 100, lights: 6, power: 2, outlets: 4, timers: 0 }, askPrice = undefined, askKey = '';
+  function askPanel() {
+    var three = ask.phase === '3', m = ask.main, items = [];
+    var mainSpec = three ? { 50: '4P 50/50A', 100: '4P 100/100A', 225: '4P 225/150A' }[m] : { 50: '2P 50/50A', 100: '2P 100/100A', 225: '2P 225/225A' }[m];
+    items.push({ name: 'MCCB', spec: mainSpec, qty: 1 });
+    if (ask.lights) items.push({ name: 'ELB', spec: '2P 30/20A (2.5kA)', qty: ask.lights });
+    if (ask.power) items.push({ name: 'ELB', spec: three ? '4P 50/50A' : '2P 50/50A', qty: ask.power });
+    if (ask.outlets) items.push({ name: '방우 콘센트', spec: '220V,2구접지', qty: ask.outlets });
+    if (ask.timers) items.push({ name: '타이머/MG내장형', spec: '20A용', qty: ask.timers });
+    var tb = three ? { 50: '4P 60A', 100: '4P 100A', 225: '4P 150A' }[m] : (m === 50 ? '2P 60A' : null);
+    if (tb) items.push({ name: 'T/B', spec: tb, qty: 1 });
+    // 함: 지난 3년 견적에서 메인·회로 수가 비슷할 때 많이 쓴 크기
+    var n = ask.lights + ask.power * 2 + ask.timers * 2 + Math.ceil(ask.outlets / 2), box;
+    if (m === 50) box = (!three && n <= 3) ? '300*300*130 (자립)' : (n <= 5 ? '450*450*200' : '650*600*200');
+    else if (m === 100) box = n <= 8 ? '650*600*200' : '750*800*200';
+    else box = n <= 10 ? '750*800*200' : '750*950*200';
+    return { name: '질문 견적 · ' + (three ? '3상' : '단상') + ' ' + m + 'A', qty: 1, boxChoice: box, items: items };
+  }
+  function askRefresh() {
+    var pnl = askPanel(), key = JSON.stringify(pnl);
+    if (key === askKey) return;
+    askKey = key; askPrice = undefined;
+    API.quote([pnl]).then(function (r) { if (askKey !== key) return; var pr = r && r.ok && r.panels && r.panels[0]; askPrice = pr ? pr.unitAmount : null; render(); });
+  }
+  function askHead(step, back, title, help) {
+    return nav(back, '뒤로', '') + '<div class="ask-bar" aria-label="' + step + '단계 중 ' + step + '">' + [1, 2, 3].map(function (k) { return '<span' + (k <= step ? ' class="on"' : '') + '></span>'; }).join('') + '<b>' + step + ' / 3</b></div>' +
+      '<p class="ask-q">질문 ' + step + '</p><h1 class="title-1">' + title + '</h1><p class="secondary" style="margin:4px 0 16px">' + help + '</p>';
+  }
+  function askOpt(key, val, title, sub, badge) {
+    var on = String(ask[key]) === String(val);
+    return '<button class="ask-opt" data-act="ask-set" data-k="' + key + '" data-v="' + val + '" aria-pressed="' + on + '"><span class="dot"></span><span class="txt"><strong>' + title +
+      (badge ? '<em>' + badge + '</em>' : '') + '</strong><span>' + sub + '</span></span></button>';
+  }
+  function askStep(key, title, sub) {
+    return '<div class="ask-row"><span class="txt"><strong>' + title + '</strong><span>' + sub + '</span></span><div class="ask-step" role="group" aria-label="' + title + ' 개수">' +
+      '<button data-act="ask-cnt" data-k="' + key + '" data-d="-1" aria-label="빼기"' + (ask[key] <= 0 ? ' disabled' : '') + '>−</button><output class="num">' + ask[key] + '</output>' +
+      '<button class="plus" data-act="ask-cnt" data-k="' + key + '" data-d="1" aria-label="더하기">+</button></div></div>';
+  }
+  function askView(step) {
+    if (step === '1') return askHead(1, '#/', '전기는 어떻게<br>들어오나요?', '현장 수전 방식을 골라 주세요.') +
+      '<div class="ask-list">' + askOpt('phase', '3', '3상 4선', '380V · 220V 같이 씀 · 공사 현장 대부분', '많이 씀') + askOpt('phase', '1', '단상 220V', '작은 현장 · 사무실 · 컨테이너') + '</div>' +
+      '<div class="bottom-bar"><div class="inner"><button class="btn primary xl" style="width:100%" data-go="#/ask/2">다음</button></div></div>';
+    if (step === '2') return askHead(2, '#/ask/1', '메인 차단기는<br>몇 A인가요?', '현장 계약 용량에 맞춰 골라 주세요.') +
+      '<div class="ask-list">' + askOpt('main', 50, '50A', '층간 분전반 · 작은 현장') + askOpt('main', 100, '100A', '일반 가설분전반', '많이 씀') + askOpt('main', 225, '225A', '각 동 메인 · 큰 현장') + '</div>' +
+      '<a class="text-link" style="display:block;text-align:center;margin-top:8px" href="tel:' + CO.tel + '">잘 모르겠으면 전화로 물어보기 ›</a>' +
+      '<div class="bottom-bar"><div class="inner"><button class="btn primary xl" style="width:100%" data-go="#/ask/3">다음</button></div></div>';
+    if (step === '3') return askHead(3, '#/ask/2', '몇 개씩<br>필요하세요?', '모르면 그대로 두세요. 많이 쓰는 개수로 채워 뒀어요.') +
+      '<div class="ask-rows">' + askStep('lights', '조명·공구 회로', '2P 30A 누전차단기') + (ask.phase === '3' ? askStep('power', '동력 회로', '용접기·호이스트 · 4P 50A') : askStep('power', '큰 기계 회로', '2P 50A')) +
+      askStep('outlets', '방우 콘센트', '2구 · 비 맞아도 되는 것') + askStep('timers', '타이머', '조명 자동 켜고 끄기') + '</div>' +
+      '<div class="bottom-bar"><div class="inner"><button class="btn primary xl" style="width:100%" data-go="#/ask/result">금액 보기</button></div></div>';
+    askRefresh();
+    var pnl = askPanel();
+    return nav('#/ask/3', '답 고치기', '') + '<div class="page-head"><h1 class="title-1">이렇게 추천해요</h1></div>' +
+      '<div class="size-card"><span class="t">' + boxLabel(pnl.boxChoice) + ' 함 · 메인 ' + (ask.phase === '3' ? '4P ' : '2P ') + ask.main + 'A</span>' +
+      '<span class="amt num">' + (askPrice ? won(askPrice) : askPrice === null ? '견적 문의' : BUSY) + '</span><span class="s">1면 예상 금액 · 부가세 별도</span></div>' +
+      '<p class="group-title">들어가는 것</p><div class="list">' + pnl.items.map(function (it) {
+        return '<div class="row"><span class="grow"><span class="label">' + esc(it.name) + '</span><span class="sub" style="display:block">' + esc(it.spec) + '</span></span><span class="headline num">' + it.qty + '</span></div>'; }).join('') +
+      '<div class="row secondary">표시램프는 담을 때 자동으로 맞춰 넣어요</div></div>' +
+      '<p class="footnote" style="margin-top:10px">함 크기는 지난 3년 견적에서 비슷한 구성에 가장 많이 쓴 크기예요.</p>' +
+      '<div class="bottom-bar"><div class="inner"><div class="btn-col"><button class="btn primary xl" data-act="ask-add">내 견적에 담기</button>' +
+      '<button class="btn" data-act="ask-edit">차단기 직접 고치기</button></div></div></div>';
   }
 
   function moreView() {
@@ -379,6 +444,7 @@
     else if (r[0] === 'done') html = doneView(r[1]);
     else if (r[0] === 'size') html = sizeView(r[1]);
     else if (r[0] === 'more') html = moreView();
+    else if (r[0] === 'ask') html = askView(r[1] || '1');
     else if (r[0] === 'history') html = historyView();
     else html = homeView();
     var active = document.activeElement, keep = active && active.dataset && (active.dataset.f || (active.dataset.act === 'panel-name' && 'panel-name'));
@@ -405,6 +471,13 @@
       var sn = sp ? S.addPanel(q, { name: sp.label, qty: sizeQty }) : -1;
       if (sn >= 0) { S.applyPreset(q, sn, sp); sizeQty = 1; changed(); go(a === 'size-edit' ? '#/panel/' + sn : '#/quote'); }
       else if (sp) showToast('판넬은 ' + S.MAX_PANELS + '개까지 넣을 수 있어요');
+    }
+    else if (a === 'ask-set') { ask[t.dataset.k] = t.dataset.k === 'main' ? Number(t.dataset.v) : t.dataset.v; render(); }
+    else if (a === 'ask-cnt') { ask[t.dataset.k] = Math.max(0, Math.min(30, ask[t.dataset.k] + Number(t.dataset.d))); render(); }
+    else if (a === 'ask-add' || a === 'ask-edit') {
+      var ap = askPanel(), an = S.addPanel(q, { name: ap.name, qty: 1 });
+      if (an >= 0) { q.panels[an].items = ap.items; q.panels[an].boxChoice = ap.boxChoice; if (ask.phase === '3') q.panels[an].volt = '380'; changed(); go(a === 'ask-edit' ? '#/panel/' + an : '#/quote'); }
+      else showToast('판넬은 ' + S.MAX_PANELS + '개까지 넣을 수 있어요');
     }
     else if (a === 'hist-filter') { histFilter = t.dataset.v; render(); }
     else if (a === 'hist-add') {

@@ -6,9 +6,9 @@
   --space-8: 8px; --space-16: 16px; --space-24: 24px; --space-48: 48px;
   --radius-sm: 8px; --radius-md: 12px; --radius-lg: 20px;
   --font: "Pretendard", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
+@media not all {
   :root {
     --accent: #E8382F; --accent-pressed: #D7261E; --accent-text: #FF6B61; --accent-tint: #3B1614;
     --ink: #F5F5F7; --ink-secondary: #98989F; --separator: #38383A; --fill: rgba(118,118,128,.24);
@@ -225,7 +225,7 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .build-btn strong { display: block; font-size: 22px; line-height: 28px; font-weight: 800; }
 .build-btn .txt span { display: block; font-size: 14px; line-height: 20px; opacity: .9; margin-top: 2px; }
 .build-btn::after { content: "›"; font-size: 30px; line-height: 1; opacity: .85; }
-@media (prefers-color-scheme: dark) { .build-btn { box-shadow: none; } }
+@media not all { .build-btn { box-shadow: none; } }
 
 /* 큰 글씨 — 어르신도 읽기 쉽게 (HIG 큰 글씨 크기 기준, 탭 영역 넉넉히) */
 body { font-size: 19px; line-height: 28px; }
@@ -347,8 +347,34 @@ main { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
 .hist-card .bot { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
 .hist-card .amt { flex: 1; font-size: 20px; font-weight: 900; }
 .hist-card .btn { flex: none; padding: 0 20px; }
-@media (prefers-color-scheme: dark) { .hist-card .st.ok { background: #1E3A27; color: #7FD69A; } }
+@media not all { .hist-card .st.ok { background: #1E3A27; color: #7FD69A; } }
 .pc-bot { gap: 8px; }
 .pc-bot .link-btn { flex: 1; text-align: left; }
 .del-btn { min-height: 48px; padding: 0 16px; border-radius: 14px; border: 2px solid var(--separator); background: var(--surface); color: var(--status-alert); font-size: 17px; font-weight: 800; }
 .del-btn:active { opacity: .7; }
+/* 질문형 */
+.ask-bar { display: flex; align-items: center; gap: 6px; margin: 4px 0 12px; }
+.ask-bar span { flex: 1; height: 8px; border-radius: 4px; background: var(--separator); }
+.ask-bar span.on { background: var(--accent); }
+.ask-bar b { margin-left: 6px; font-size: 17px; color: var(--ink-secondary); }
+.ask-q { margin: 0; font-size: 17px; font-weight: 800; color: var(--accent-text); }
+.ask-list { display: flex; flex-direction: column; gap: 10px; }
+.ask-opt { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; min-height: 84px; padding: 14px 16px; border-radius: 18px; border: 2px solid var(--separator); background: var(--surface); color: var(--ink); }
+.ask-opt[aria-pressed="true"] { border: 3px solid var(--accent); background: #FFF7F6; padding: 13px 15px; }
+.ask-opt .dot { width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2.5px solid #C7C7CC; box-sizing: border-box; }
+.ask-opt[aria-pressed="true"] .dot { border: 9px solid var(--accent); }
+.ask-opt .txt { flex: 1; min-width: 0; }
+.ask-opt strong { display: block; font-size: 22px; line-height: 29px; font-weight: 900; }
+.ask-opt strong em { font-style: normal; font-size: 13px; font-weight: 800; color: #fff; background: var(--accent); border-radius: 8px; padding: 2px 8px; margin-left: 8px; vertical-align: 3px; }
+.ask-opt .txt span { display: block; font-size: 16px; line-height: 23px; color: var(--ink-secondary); }
+.ask-rows { background: var(--surface); border-radius: var(--radius-lg); padding: 0 16px; }
+.ask-row { display: flex; align-items: center; gap: 10px; padding: 14px 0; }
+.ask-row + .ask-row { border-top: 1px solid var(--separator); }
+.ask-row .txt { flex: 1; min-width: 0; }
+.ask-row strong { display: block; font-size: 20px; line-height: 27px; font-weight: 800; }
+.ask-row .txt span { display: block; font-size: 15px; line-height: 21px; color: var(--ink-secondary); }
+.ask-step { display: flex; align-items: center; gap: 6px; flex: none; }
+.ask-step button { width: 52px; height: 52px; border-radius: 14px; border: 2px solid var(--separator); background: var(--surface); font-size: 28px; font-weight: 700; color: var(--ink); }
+.ask-step button.plus { border: 0; background: var(--accent); color: var(--on-accent); }
+.ask-step button:disabled { opacity: .35; }
+.ask-step output { min-width: 36px; text-align: center; font-size: 26px; font-weight: 900; }

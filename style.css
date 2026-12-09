@@ -226,3 +226,63 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .build-btn .txt span { display: block; font-size: 14px; line-height: 20px; opacity: .9; margin-top: 2px; }
 .build-btn::after { content: "›"; font-size: 30px; line-height: 1; opacity: .85; }
 @media (prefers-color-scheme: dark) { .build-btn { box-shadow: none; } }
+
+/* 큰 글씨 — 어르신도 읽기 쉽게 (HIG 큰 글씨 크기 기준, 탭 영역 넉넉히) */
+body { font-size: 19px; line-height: 28px; }
+.caption { font-size: 15px; line-height: 21px; }
+.title-1, .home h1 { font-size: 36px; line-height: 44px; }
+.title-2 { font-size: 24px; line-height: 31px; }
+.headline { font-size: 19px; line-height: 26px; }
+.secondary, .home .lead { font-size: 18px; line-height: 27px; }
+.nav .back, .link-btn, .danger-btn { font-size: 19px; min-height: 48px; }
+.group-title { font-size: 16px; line-height: 22px; font-weight: 600; }
+.brand .name { font-size: 24px; line-height: 30px; }
+.brand .slogan { font-size: 14px; }
+.brand img { width: 52px; height: 52px; }
+.big-btn { min-height: 92px; padding: 20px 18px; }
+.big-btn strong { font-size: 22px; line-height: 29px; }
+.big-btn span { font-size: 17px; line-height: 24px; }
+.trust strong { font-size: 20px; line-height: 26px; }
+.trust span { font-size: 14px; line-height: 19px; }
+.row { min-height: 64px; padding: 14px var(--space-16); }
+.row .sub { font-size: 17px; line-height: 23px; }
+.panel-card { padding: 18px var(--space-16); }
+.panel-card .amount { font-size: 22px; }
+.panel-card .meta { font-size: 17px; line-height: 24px; }
+.add-btn { min-height: 60px; font-size: 19px; }
+.build-btn { min-height: 104px; padding: 22px 18px; }
+.build-btn strong { font-size: 26px; line-height: 32px; }
+.build-btn .txt span { font-size: 16px; line-height: 22px; }
+.build-btn .ico { width: 56px; height: 56px; font-size: 32px; }
+/* 대·중·소: 크게, 3칸 유지 */
+.quick-card.big { min-height: 150px; padding: 16px 12px 14px; }
+.quick-card.big .q-main { font-size: 36px; line-height: 42px; }
+.quick-card.big .q-box { font-size: 14px; line-height: 19px; }
+.quick-card.big .q-price { font-size: 16px; line-height: 21px; }
+/* 다른 구성: 한 줄에 하나씩, 글씨 크게 */
+.quick-grid:not(.three) { grid-template-columns: 1fr; }
+.quick-card { min-height: 0; padding: 16px 64px 16px 18px; display: grid; grid-template-columns: 1fr auto; column-gap: 12px; align-items: center; }
+.quick-card .q-main { font-size: 20px; line-height: 26px; grid-column: 1; padding-right: 0; }
+.quick-card .q-box { font-size: 16px; line-height: 22px; grid-column: 1; }
+.quick-card .q-price { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; font-size: 19px; text-align: right; white-space: nowrap; }
+.quick-card .q-plus { top: 50%; right: 16px; transform: translateY(-50%); width: 32px; height: 32px; font-size: 22px; }
+.quick-card.big { display: flex; padding-right: 12px; }
+.quick-card.big .q-plus { top: 10px; right: 10px; transform: none; width: 28px; height: 28px; }
+.quick-card.big .q-price { text-align: left; margin-top: auto; padding-top: 8px; }
+/* 입력·조절 */
+.input { min-height: 56px; font-size: 19px; }
+.stepper button { width: 52px; height: 52px; font-size: 26px; }
+.stepper output { min-width: 44px; font-size: 20px; }
+.segmented button { min-height: 48px; font-size: 17px; }
+.chip { min-height: 48px; font-size: 17px; padding: 10px 16px; }
+.option { min-height: 68px; }
+/* 아래 고정 바 */
+.bottom-bar .total { font-size: 28px; }
+.bottom-bar .note { font-size: 14px; line-height: 19px; }
+.btn { min-height: 58px; font-size: 19px; }
+.toast { font-size: 17px; line-height: 23px; padding: 12px 18px; }
+main { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+.quick-grid > * { min-width: 0; }
+.quick-card.big { align-items: flex-start; overflow: hidden; }
+.quick-card.big .q-price { font-size: 15px; white-space: normal; word-break: keep-all; }
+.quick-card.big .q-main { padding-right: 30px; }

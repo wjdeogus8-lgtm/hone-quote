@@ -19,7 +19,7 @@
   var CO = { name: '대현상사', slogan: 'Make Your Light', ceo: '정재현', bizNo: '210-01-60131',
     addr: '경기도 파주시 방촌로348번길 21-11 (맥금동)', tel: '031-945-0962', telLabel: '031-945-0962~3', fax: '031-945-1877', email: 'dh7619@naver.com' };
   var BUSY = '<span class="calc-dot" aria-hidden="true"></span>계산 중…';
-  var NOTICE = '표준 단가 기준 예상 금액입니다. 최종 금액은 확인 후 확정됩니다. (부가세 별도)';
+  var NOTICE = '표준 단가(차단기는 KS 일반 차단기) 기준 예상 금액입니다. 최종 금액은 확인 후 확정됩니다. (부가세 별도)';
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { return n == null ? '' : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; }
@@ -308,7 +308,7 @@
         (S.isLamp(it) ? '<span class="badge">자동 1개</span>' : stepper('item-qty', i, it.qty, 0, 'data-k="' + k + '"')) + '</div>';
     });
     html += '</div><button class="add-btn" style="margin-top:12px" data-act="open-add" data-i="' + i + '">+ 품목 추가</button>' +
-      '<p class="caption" style="margin:8px 4px 0">LS 등 브랜드 지정 차단기는 <a href="tel:' + CO.tel + '">전화</a>나 <a href="mailto:' + CO.email + '">이메일</a>로 견적 받아요.</p>';
+      '<p class="caption" style="margin:8px 4px 0">차단기는 KS 일반 차단기 기준이에요. LS 등 브랜드 지정은 <a href="tel:' + CO.tel + '">전화</a>나 <a href="mailto:' + CO.email + '">이메일</a>로 견적 받아요.</p>';
     if (r && r.suggest && r.suggest.length) {
       html += '<div class="notice-box">' + r.suggest.map(function (s) { return esc(itemLabel(s)); }).join(', ') +
         '이(가) 빠져 있어요. 보통 같이 들어갑니다.<br><button class="btn primary" style="width:auto;padding:0 18px" data-act="add-suggest" data-i="' + i + '">같이 넣기</button></div>';
@@ -401,7 +401,7 @@
 
   // ---------- 시트 ----------
   function lsNote() {
-    return '<div class="notice-box ls-note"><strong>LS 등 브랜드 지정 차단기</strong>는 전화나 이메일로 따로 견적을 받아요.<br>' +
+    return '<div class="notice-box ls-note">차단기 단가는 <strong>KS 일반 차단기</strong> 기준이에요.<br>LS 등 브랜드 지정은 전화나 이메일로 따로 견적을 받아요.<br>' +
       '<a href="tel:' + CO.tel + '">☎︎ ' + CO.telLabel + '</a> · <a href="mailto:' + CO.email + '?subject=' + encodeURIComponent('[브랜드 차단기 견적 문의]') + '">✉︎ ' + CO.email + '</a></div>';
   }
 

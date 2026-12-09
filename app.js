@@ -141,9 +141,11 @@
 
   function quoteView() {
     var html = nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">견적 구성</h1>' +
-      '<p class="secondary">대·중·소나 자주 나가는 구성을 누르면 바로 금액이 나와요. 판넬을 눌러 품목을 고칠 수 있어요.</p></div>' + calcStatus() + (q.panels.length ? '' : quickView()) +
+      '<p class="secondary">차단기를 직접 골라 만들거나, 아래 대·중·소를 눌러 바로 견적을 받으세요.</p></div>' + calcStatus() +
+      (q.panels.length < S.MAX_PANELS ? '<button class="build-btn" data-act="add-panel"><span class="ico" aria-hidden="true">＋</span><span class="txt"><strong>직접 구성하기</strong><span>메인·분기 차단기를 골라 내 판넬 만들기</span></span></button>' : '') +
+      (q.panels.length ? '' : quickView()) +
       '<p class="group-title">내 견적' + (q.panels.length ? ' · ' + q.panels.length + '종' : '') + '</p>';
-    if (!q.panels.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 판넬이 없어요</p><p style="margin:4px 0 0">위 구성을 누르거나, 직접 구성으로 넣어 주세요.</p></div>';
+    if (!q.panels.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 판넬이 없어요</p><p style="margin:4px 0 0">직접 구성하기나 대·중·소를 눌러 시작하세요.</p></div>';
     q.panels.forEach(function (p, i) {
       var r = panelResult(i);
       var amount = !r ? (calcState === 'busy' ? BUSY : '') : r.unitAmount == null ? '<span class="badge alert">견적 문의</span>' : won(r.unitAmount);
@@ -152,7 +154,6 @@
         '<span class="meta" style="display:block">' + p.qty + '면 · ' + (r && r.box ? '함 ' + esc(boxLabel(r.box)) + (r.beck ? ' (베크판)' : '') : '함 자동 추천') +
         ' · 품목 ' + p.items.length + '종' + (r && r.unitAmount != null && p.qty > 1 ? ' · 합계 ' + won(r.unitAmount * p.qty) : '') + '</span></span></button>';
     });
-    if (q.panels.length < S.MAX_PANELS) html += '<button class="add-btn" data-act="add-panel">+ 직접 구성하기</button>';
     if (q.panels.length) html += quickView('판넬 더 넣기 · 가설분전반');
     var total = result && calcState === 'idle' ? result.total : null;
     html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">총 예상 금액</span>' +

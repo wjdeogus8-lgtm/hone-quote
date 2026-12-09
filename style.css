@@ -214,3 +214,15 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .quick-card.big .q-box { font-size: 12px; line-height: 16px; margin-top: 2px; }
 .quick-card.big .q-price { font-size: 14px; }
 .quick-card.big .q-plus { top: 10px; right: 10px; }
+
+/* 직접 구성하기 — 화면에서 가장 눈에 띄는 버튼 */
+.build-btn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; border-radius: var(--radius-lg);
+  background: var(--accent); color: var(--on-accent); padding: 20px 18px; min-height: 92px; margin: 4px 0 8px;
+  box-shadow: 0 8px 20px rgba(215,38,30,.28); transition: transform .12s ease, opacity .12s ease; -webkit-tap-highlight-color: transparent; }
+.build-btn:active { transform: scale(.985); opacity: .9; }
+.build-btn .ico { width: 48px; height: 48px; flex: none; border-radius: 14px; background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 28px; font-weight: 700; }
+.build-btn .txt { flex: 1; min-width: 0; }
+.build-btn strong { display: block; font-size: 22px; line-height: 28px; font-weight: 800; }
+.build-btn .txt span { display: block; font-size: 14px; line-height: 20px; opacity: .9; margin-top: 2px; }
+.build-btn::after { content: "›"; font-size: 30px; line-height: 1; opacity: .85; }
+@media (prefers-color-scheme: dark) { .build-btn { box-shadow: none; } }

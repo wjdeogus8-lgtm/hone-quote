@@ -307,7 +307,8 @@
         '<span class="sub" style="display:block">' + esc(it.spec) + '</span></span>' +
         (S.isLamp(it) ? '<span class="badge">자동 1개</span>' : stepper('item-qty', i, it.qty, 0, 'data-k="' + k + '"')) + '</div>';
     });
-    html += '</div><button class="add-btn" style="margin-top:12px" data-act="open-add" data-i="' + i + '">+ 품목 추가</button>';
+    html += '</div><button class="add-btn" style="margin-top:12px" data-act="open-add" data-i="' + i + '">+ 품목 추가</button>' +
+      '<p class="caption" style="margin:8px 4px 0">LS 등 브랜드 지정 차단기는 <a href="tel:' + CO.tel + '">전화</a>나 <a href="mailto:' + CO.email + '">이메일</a>로 견적 받아요.</p>';
     if (r && r.suggest && r.suggest.length) {
       html += '<div class="notice-box">' + r.suggest.map(function (s) { return esc(itemLabel(s)); }).join(', ') +
         '이(가) 빠져 있어요. 보통 같이 들어갑니다.<br><button class="btn primary" style="width:auto;padding:0 18px" data-act="add-suggest" data-i="' + i + '">같이 넣기</button></div>';
@@ -399,6 +400,11 @@
   }
 
   // ---------- 시트 ----------
+  function lsNote() {
+    return '<div class="notice-box ls-note"><strong>LS 등 브랜드 지정 차단기</strong>는 전화나 이메일로 따로 견적을 받아요.<br>' +
+      '<a href="tel:' + CO.tel + '">☎︎ ' + CO.telLabel + '</a> · <a href="mailto:' + CO.email + '?subject=' + encodeURIComponent('[브랜드 차단기 견적 문의]') + '">✉︎ ' + CO.email + '</a></div>';
+  }
+
   function sheetView() {
     if (!sheet) return '';
     var p = q.panels[sheet.panel];
@@ -421,6 +427,7 @@
         return '<button class="row row-btn" data-act="sheet-add" data-name="' + esc(it.name) + '" data-spec="' + esc(it.spec) + '"><span class="grow"><span class="label">' + esc(it.spec || it.name) + '</span>' +
           (it.spec ? '<span class="sub" style="display:block">' + esc(it.name) + '</span>' : '') + '</span>' + (have ? '<span class="badge num">' + have.qty + '개</span>' : '<span class="secondary">+ 추가</span>') + '</button>';
       }).join('') + '</div>';
+      if (g.poles) body += lsNote();
       return wrapSheet('품목 추가', body);
     }
     if (sheet.type === 'box') {

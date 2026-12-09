@@ -378,3 +378,4 @@ main { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
 .ask-step button.plus { border: 0; background: var(--accent); color: var(--on-accent); }
 .ask-step button:disabled { opacity: .35; }
 .ask-step output { min-width: 36px; text-align: center; font-size: 26px; font-weight: 900; }
+.ls-note a, .caption a { color: var(--accent-text, #C4211A); font-weight: 600; text-decoration: none; white-space: nowrap; }

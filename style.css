@@ -207,3 +207,10 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
   background: rgba(29,29,31,.92); color: #fff; font-size: 15px; line-height: 20px; padding: 10px 16px; border-radius: 20px; animation: toastIn .2s ease; }
 @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (prefers-reduced-motion: reduce) { .toast { animation: none; } }
+
+.quick-grid.three { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.quick-card.big { min-height: 132px; padding: 14px 12px 12px; }
+.quick-card.big .q-main { font-size: 28px; line-height: 34px; font-weight: 800; color: var(--ink); }
+.quick-card.big .q-box { font-size: 12px; line-height: 16px; margin-top: 2px; }
+.quick-card.big .q-price { font-size: 14px; }
+.quick-card.big .q-plus { top: 10px; right: 10px; }

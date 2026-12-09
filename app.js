@@ -59,7 +59,15 @@
   }
   var calcError = '';
   var quickPrices = {}, toast = '', toastTimer = null;
-  function quickPresets() { return options && options.presets ? options.presets.filter(function (p) { return /^t\d/.test(p.id); }) : []; }
+  var SIZE_IDS = ['p3', 'p2', 'p1']; // 소·중·대
+  function presetsBy(test) { return options && options.presets ? options.presets.filter(test) : []; }
+  function sizePresets() { return SIZE_IDS.map(function (id) { return presetsBy(function (p) { return p.id === id; })[0]; }).filter(Boolean); }
+  function quickPresets() { return sizePresets().concat(presetsBy(function (p) { return /^t\d/.test(p.id); })); }
+  function presetInfo(pr) {
+    var box = pr.items.filter(function (i) { return /BOX/i.test(i.name); })[0], main = null, best = -1;
+    pr.items.forEach(function (i) { var v = parseAF(i); if (v > best) { best = v; main = i; } });
+    return { box: box ? boxLabel(box.spec) : '', main: main ? main.spec.replace(/\s*\(.*\)$/, '') : '' };
+  }
   function presetPanel(pr) {
     var box = pr.items.filter(function (i) { return /BOX/i.test(i.name); })[0];
     return { name: pr.id, qty: 1, boxChoice: box ? box.spec : 'auto', presetId: pr.id,
@@ -89,7 +97,7 @@
       '<div><h1>가설분전반,<br><em>전화 없이</em> 바로 견적</h1>' +
       '<p class="lead">차단기 구성만 넣으면 맞는 함과 예상 금액이 바로 나와요.</p></div>' +
       '<div class="choice">' +
-      '<button class="big-btn primary" data-act="start"><span class="ico" aria-hidden="true">⚡︎</span><span class="txt"><strong>가설분전반 바로 견적</strong><span>' + (q.panels.length ? '작성 중인 견적 ' + q.panels.length + '면 이어서 하기' : '자주 나가는 구성 10가지에서 바로 골라요') + '</span></span></button>' +
+      '<button class="big-btn primary" data-act="start"><span class="ico" aria-hidden="true">⚡︎</span><span class="txt"><strong>가설분전반 바로 견적</strong><span>' + (q.panels.length ? '작성 중인 견적 ' + q.panels.length + '면 이어서 하기' : '대·중·소나 자주 나가는 구성을 바로 골라요') + '</span></span></button>' +
       '<button class="big-btn" data-act="photo"><span class="ico" aria-hidden="true">📷</span><span class="txt"><strong>사진·도면으로 견적 요청</strong><span>정식 분전반·동력반도 도면만 보내세요</span></span></button>' +
       '</div>' +
       '<div class="trust" aria-label="회사 소개"><div><strong>1997</strong><span>설립</span></div><div><strong>파주</strong><span>자체 공장 제작</span></div><div><strong>단상·3상</strong><span>모든 용량</span></div></div>' +
@@ -110,21 +118,30 @@
     return '';
   }
 
-  function quickView() {
-    var list = quickPresets();
-    if (!list.length) return '';
-    return '<p class="group-title" style="margin-top:8px">자주 나가는 구성 · 누르면 바로 견적</p><div class="quick-grid">' + list.map(function (pr) {
-      var parts = String(pr.label).split(' · '), price = quickPrices[pr.id];
-      var main = (parts[1] || parts[0]).replace(/^메인\s*/, ''), box = parts.length > 1 ? parts[0].replace(/^소형\s*/, '') : '';
-      return '<button class="quick-card" data-act="quick" data-id="' + esc(pr.id) + '" aria-label="' + esc(pr.label) + ' 판넬 추가">' +
-        '<span class="q-main">메인 ' + esc(main) + '</span><span class="q-box">' + esc(box) + ' 함</span>' +
-        '<span class="q-price num">' + (price ? '약 ' + won(price) : price === null ? '견적 문의' : '&nbsp;') + '</span><span class="q-plus" aria-hidden="true">+</span></button>';
-    }).join('') + '</div>';
+  function quickCard(pr, big) {
+    var info = presetInfo(pr), price = quickPrices[pr.id];
+    var parts = String(pr.label).split(' · ');
+    if (!big && parts.length > 1) { info.box = parts[0].replace(/^소형\s*/, ''); info.main = parts[1].replace(/^메인\s*/, ''); }
+    var title = big ? String(pr.label).replace(/^가설분전반\s*/, '') : '메인 ' + info.main;
+    return '<button class="quick-card' + (big ? ' big' : '') + '" data-act="quick" data-id="' + esc(pr.id) + '" aria-label="' + esc(pr.label) + ' 판넬 추가">' +
+      '<span class="q-main">' + esc(title) + '</span>' +
+      '<span class="q-box">' + (big ? esc(info.box) + '<br>메인 ' + esc(info.main) : esc(info.box) + ' 함') + '</span>' +
+      '<span class="q-price num">' + (price ? '약 ' + won(price) : price === null ? '견적 문의' : '&nbsp;') + '</span><span class="q-plus" aria-hidden="true">+</span></button>';
+  }
+  function quickView(title) {
+    var sizes = sizePresets(), more = presetsBy(function (p) { return /^t\d/.test(p.id); });
+    if (!sizes.length && !more.length) return '';
+    var html = '';
+    if (sizes.length) html += '<p class="group-title" style="margin-top:8px">' + (title || '가설분전반 · 누르면 바로 견적') + '</p><div class="quick-grid three">' +
+      sizes.map(function (pr) { return quickCard(pr, true); }).join('') + '</div>';
+    if (more.length) html += '<p class="group-title">다른 구성 · 최근 3년 많이 나간 순</p><div class="quick-grid">' +
+      more.map(function (pr) { return quickCard(pr, false); }).join('') + '</div>';
+    return html;
   }
 
   function quoteView() {
     var html = nav('#/', '처음', '') + '<div class="page-head"><h1 class="title-1">견적 구성</h1>' +
-      '<p class="secondary">자주 나가는 구성을 누르면 바로 금액이 나와요. 판넬을 눌러 품목을 고칠 수 있어요.</p></div>' + calcStatus() + (q.panels.length ? '' : quickView()) +
+      '<p class="secondary">대·중·소나 자주 나가는 구성을 누르면 바로 금액이 나와요. 판넬을 눌러 품목을 고칠 수 있어요.</p></div>' + calcStatus() + (q.panels.length ? '' : quickView()) +
       '<p class="group-title">내 견적' + (q.panels.length ? ' · ' + q.panels.length + '종' : '') + '</p>';
     if (!q.panels.length) html += '<div class="empty"><p class="headline" style="margin:0;color:var(--ink)">아직 판넬이 없어요</p><p style="margin:4px 0 0">위 구성을 누르거나, 직접 구성으로 넣어 주세요.</p></div>';
     q.panels.forEach(function (p, i) {
@@ -136,7 +153,7 @@
         ' · 품목 ' + p.items.length + '종' + (r && r.unitAmount != null && p.qty > 1 ? ' · 합계 ' + won(r.unitAmount * p.qty) : '') + '</span></span></button>';
     });
     if (q.panels.length < S.MAX_PANELS) html += '<button class="add-btn" data-act="add-panel">+ 직접 구성하기</button>';
-    if (q.panels.length) html += quickView().replace('자주 나가는 구성 · 누르면 바로 견적', '판넬 더 넣기 · 자주 나가는 구성');
+    if (q.panels.length) html += quickView('판넬 더 넣기 · 가설분전반');
     var total = result && calcState === 'idle' ? result.total : null;
     html += '<div class="bottom-bar"><div class="inner"><div class="sum"><span class="headline">총 예상 금액</span>' +
       '<span class="total num">' + (calcState === 'busy' ? BUSY : total != null ? won(total) : '-') + '</span></div>' +

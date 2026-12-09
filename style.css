@@ -192,3 +192,18 @@ body { word-break: keep-all; overflow-wrap: anywhere; }
 .doc-table th, .doc-table td { white-space: nowrap; }
 .doc-table th:first-child, .doc-table td:first-child { white-space: normal; min-width: 5.5em; }
 @media (max-width: 420px) { .doc { padding: var(--space-16) 12px; } .doc-table { font-size: 13px; } .doc-table th, .doc-table td { padding: 8px 4px; } }
+
+/* 자주 나가는 구성 */
+.quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.quick-card { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; border: 0; background: var(--surface);
+  border-radius: var(--radius-md); padding: 14px 14px 12px; min-height: 96px; transition: transform .12s ease, opacity .12s ease; -webkit-tap-highlight-color: transparent; }
+.quick-card:active { transform: scale(.97); opacity: .85; }
+.quick-card .q-main { font-size: 16px; line-height: 21px; font-weight: 700; padding-right: 26px; }
+.quick-card .q-box { font-size: 13px; line-height: 18px; color: var(--ink-secondary); }
+.quick-card .q-price { margin-top: auto; padding-top: 6px; font-size: 15px; line-height: 20px; font-weight: 700; color: var(--accent-text); }
+.quick-card .q-plus { position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  display: grid; place-items: center; font-size: 18px; line-height: 1; font-weight: 600; }
+.toast { position: fixed; left: 50%; bottom: calc(170px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; max-width: calc(100% - 32px);
+  background: rgba(29,29,31,.92); color: #fff; font-size: 15px; line-height: 20px; padding: 10px 16px; border-radius: 20px; animation: toastIn .2s ease; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } }
+@media (prefers-reduced-motion: reduce) { .toast { animation: none; } }

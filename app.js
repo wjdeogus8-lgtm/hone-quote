@@ -106,6 +106,8 @@
       '<button class="cart-pill" data-go="#/quote">내 견적' + (q.panels.length ? '<span class="cnt">' + q.panels.length + '</span>' : '') + '</button></div>' +
       '<h1>무엇을 할까요?</h1>' +
       '<button class="build-btn" data-act="add-panel"><span class="ico" aria-hidden="true">＋</span><span class="txt"><strong>직접 구성하기</strong><span>차단기를 골라 만들기</span></span></button>' +
+      '<button class="hist-btn" data-go="#/ask/1"><span class="ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M10 9.5a2.2 2.2 0 1 1 3 2c-.7.3-1 .8-1 1.5"/><path d="M12 16h.01"/></svg></span>' +
+        '<span class="txt"><strong>질문으로 정하기</strong><span>헷갈리면 3가지만 답하기</span></span></button>' +
       '<button class="hist-btn" data-go="#/history"><span class="ico" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></span>' +
         '<span class="txt"><strong>지난 견적 다시</strong><span>' + (last ? '최근: ' + fmtDate(last.at) + ' ' + esc(last.site || '') : '보낸 견적이 여기에 모여요') + '</span></span></button>' +
       (sizes.length ? '<div><p class="group-title" style="margin-top:0">크기로 바로 고르기</p><div class="size-grid">' + sizes.map(function (pr) {
@@ -115,7 +117,6 @@
       }).join('') + '</div></div>' : '') +
       '<button class="row-link" data-go="#/more"><span>자주 나가는 구성 10가지</span><span aria-hidden="true">›</span></button>' +
       '<a class="call-btn" href="tel:' + CO.tel + '"><span aria-hidden="true">☎︎</span>전화로 주문 ' + CO.telLabel + '</a>' +
-      '<button class="text-link" data-go="#/ask/1">구성이 헷갈리면 질문으로 정하기 ›</button>' +
       '<button class="text-link" data-act="photo">사진·도면으로 견적 요청 ›</button>' +
       '<p class="footnote">' + CO.name + ' · ' + CO.addr + ' · ' + CO.email + '</p>' +
       '</section>';

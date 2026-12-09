@@ -203,7 +203,8 @@
       var amount = !r ? (calcState === 'busy' ? BUSY : '') : r.unitAmount == null ? '<span class="badge alert">견적 문의</span>' : won(r.unitAmount * p.qty);
       html += '<div class="pcard"><button class="pc-main" data-go="#/panel/' + i + '"><span class="top"><span class="nm">' + esc(p.name) + '</span><span class="amount num">' + amount + '</span></span>' +
         '<span class="meta">' + (r && r.box ? esc(boxLabel(r.box)) + ' 함' + (r.beck ? ' (베크판)' : '') : '함 자동 추천') + (r && r.unitAmount != null ? ' · 1면 ' + won(r.unitAmount) : '') + '</span></button>' +
-        '<div class="pc-bot"><button class="link-btn" data-go="#/panel/' + i + '">고치기 ›</button>' + stepper('panel-qty', i, p.qty, 1) + '</div></div>';
+        '<div class="pc-bot"><button class="link-btn" data-go="#/panel/' + i + '">고치기 ›</button>' +
+        '<button class="del-btn" data-act="del-panel" data-i="' + i + '" aria-label="' + esc(p.name) + ' 빼기">빼기</button>' + stepper('panel-qty', i, p.qty, 1) + '</div></div>';
     });
     if (q.panels.length < S.MAX_PANELS) html += '<button class="add-btn" data-go="#/">+ 판넬 더 넣기</button>';
     var total = result && calcState === 'idle' ? result.total : null;
@@ -426,7 +427,7 @@
     }
     else if (a === 'photo') { files = []; sendError = ''; go('#/request/photo'); }
     else if (a === 'add-panel') { var n = S.addPanel(q, { name: '판넬 ' + (q.panels.length + 1), qty: 1 }); if (n >= 0) { persist(); go('#/panel/' + n); } }
-    else if (a === 'del-panel') { if (confirmDelete()) { S.removePanel(q, i); changed(); go('#/quote'); } }
+    else if (a === 'del-panel') { if (confirmDelete()) { S.removePanel(q, i); showToast('내 견적에서 뺐어요'); changed(); go('#/quote'); } }
     else if (a === 'panel-qty') { S.setPanelQty(q, i, q.panels[i].qty + Number(t.dataset.d)); changed(); }
     else if (a === 'item-qty') { var it = q.panels[i].items[Number(t.dataset.k)]; S.setItemQty(q, i, it, it.qty + Number(t.dataset.d)); changed(); }
     else if (a === 'preset') { var pr = options.presets.filter(function (x) { return x.id === t.dataset.id; })[0]; S.applyPreset(q, i, pr); changed(); }
@@ -449,7 +450,7 @@
     else if (a === 'send') { submit(t.dataset.v); }
   });
 
-  function confirmDelete() { return window.confirm ? window.confirm('이 판넬을 지울까요?') : true; }
+  function confirmDelete() { return window.confirm ? window.confirm('이 판넬을 내 견적에서 뺄까요?') : true; }
 
   document.addEventListener('input', function (e) {
     var t = e.target;

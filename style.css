@@ -348,3 +348,7 @@ main { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
 .hist-card .amt { flex: 1; font-size: 20px; font-weight: 900; }
 .hist-card .btn { flex: none; padding: 0 20px; }
 @media (prefers-color-scheme: dark) { .hist-card .st.ok { background: #1E3A27; color: #7FD69A; } }
+.pc-bot { gap: 8px; }
+.pc-bot .link-btn { flex: 1; text-align: left; }
+.del-btn { min-height: 48px; padding: 0 16px; border-radius: 14px; border: 2px solid var(--separator); background: var(--surface); color: var(--status-alert); font-size: 17px; font-weight: 800; }
+.del-btn:active { opacity: .7; }
